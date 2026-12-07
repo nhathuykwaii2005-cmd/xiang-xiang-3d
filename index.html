@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xiang Xiang 3D - HSK World</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#14213d;color:white;overflow:hidden
+}
+header{
+ height:65px;background:#172747;
+ display:flex;align-items:center;
+ justify-content:space-between;padding:0 16px;
+ position:relative;z-index:5
+}
+.logo{font-size:20px;font-weight:bold;color:#ffdf83}
+#score{background:#30446b;padding:10px 15px;border-radius:20px}
+#world{
+ height:calc(100dvh - 65px);
+ position:relative;overflow:hidden;
+ background:linear-gradient(#80c9ed 0%,#d8f0f4 62%,#76bd79 62%);
+}
+#sun{
+ position:absolute;top:7%;right:12%;
+ width:65px;height:65px;border-radius:50%;
+ background:#ffe69a;box-shadow:0 0 45px #fff3b0
+}
+.cloud{position:absolute;font-size:55px}
+#c1{top:12%;left:10%}
+#c2{top:23%;right:20%}
+#ground{
+ position:absolute;bottom:-10%;left:-10%;
+ width:120%;height:44%;
+ background:#65a96c;border-radius:50% 50% 0 0
+}
+#path{
+ position:absolute;bottom:-10%;left:37%;
+ width:27%;height:48%;
+ background:#e9d39b;
+ transform:perspective(180px) rotateX(12deg);
+ border-radius:50% 50% 0 0
+}
+.room{
+ position:absolute;z-index:2;
+ width:100px;height:100px;
+ border:4px solid white;border-radius:18px;
+ background:linear-gradient(135deg,#ffe49a,#f5a15c);
+ box-shadow:0 8px 0 #a76b42,0 12px 20px #315b6b;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ color:#593b27;font-weight:bold;
+ cursor:pointer;transition:.2s
+}
+.room:active{transform:scale(.94)}
+.room span{font-size:32px}
+.room b{font-size:16px}
+#r1{left:7%;bottom:43%}
+#r2{left:39%;bottom:53%}
+#r3{right:7%;bottom:43%}
+#r4{left:7%;bottom:23%}
+#r5{left:39%;bottom:33%}
+#r6{right:7%;bottom:23%}
+#r7{left:7%;bottom:3%}
+#r8{left:39%;bottom:13%}
+#r9{right:7%;bottom:3%}
+#avatar{
+ position:absolute;z-index:3;
+ bottom:12%;left:50%;
+ transform:translateX(-50%);
+ font-size:72px;text-align:center;
+ transition:left .15s,bottom .15s
+}
+#avatar small{
+ display:block;font-size:13px;
+ color:#172747;font-weight:bold
+}
+#hint{
+ position:absolute;z-index:4;top:10px;left:12px;
+ color:#234;background:#ffffffbb;
+ padding:8px;border-radius:10px;font-size:12px
+}
+#controls{
+ position:absolute;z-index:5;bottom:12px;left:12px;
+ display:grid;grid-template-columns:44px 44px 44px;gap:4px
+}
+#controls button{
+ height:42px;border:0;border-radius:10px;
+ background:#172747cc;color:white;font-size:20px;
+ touch-action:none
+}
+#controls button:nth-child(1){grid-column:2}
+#controls button:nth-child(2){grid-column:1;grid-row:2}
+#controls button:nth-child(3){grid-column:2;grid-row:2}
+#controls button:nth-child(4){grid-column:3;grid-row:2}
+#panel{
+ display:none;position:absolute;z-index:10;
+ inset:8% 5%;background:#172747;
+ border:2px solid #ffd66b;border-radius:20px;
+ padding:24px 18px;text-align:center;overflow:auto
+}
+#panel h2{color:#ffd66b}
+#panel button{
+ padding:12px 18px;border:0;border-radius:12px;
+ background:#ffd66b;font-weight:bold;margin:7px;
+ cursor:pointer
+}
+#close{position:absolute;right:10px;top:8px}
+#question{
+ background:#263b62;border-radius:15px;
+ padding:15px;margin:15px 0
+}
+.answer{
+ display:block;width:100%;margin:8px 0!important;
+ background:#edf3ff!important;color:#172747;
+}
+#result{font-size:17px;color:#ffe28a;min-height:28px}
+@media(min-width:700px){
+ .room{width:125px;height:115px}
+ #avatar{font-size:90px}
+ #panel{left:25%;right:25%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🐼 XIANG XIANG 3D</div>
+ <div id="score">⭐ <span id="xp">0</span> XP</div>
+</header>
+
+<main id="world">
+ <div id="sun"></div>
+ <div class="cloud" id="c1">☁️</div>
+ <div class="cloud" id="c2">☁️</div>
+ <div id="ground"></div>
+ <div id="path"></div>
+
+ <div id="hint">🌸 Chào mừng đến thế giới Xiang Xiang!</div>
+
+ <div class="room" id="r1" onclick="openRoom(1)"><span>🏠</span><b>HSK 1</b></div>
+ <div class="room" id="r2" onclick="openRoom(2)"><span>🏯</span><b>HSK 2</b></div>
+ <div class="room" id="r3" onclick="openRoom(3)"><span>🏠</span><b>HSK 3</b></div>
+ <div class="room" id="r4" onclick="openRoom(4)"><span>🏯</span><b>HSK 4</b></div>
+ <div class="room" id="r5" onclick="openRoom(5)"><span>🏠</span><b>HSK 5</b></div>
+ <div class="room" id="r6" onclick="openRoom(6)"><span>🏯</span><b>HSK 6</b></div>
+ <div class="room" id="r7" onclick="openRoom(7)"><span>🏠</span><b>HSK 7</b></div>
+ <div class="room" id="r8" onclick="openRoom(8)"><span>🏯</span><b>HSK 8</b></div>
+ <div class="room" id="r9" onclick="openRoom(9)"><span>🏠</span><b>HSK 9</b></div>
+
+ <div id="avatar">🐼<small>Xiang Xiang</small></div>
+
+ <div id="controls">
+  <button onclick="move(0,-15)">▲</button>
+  <button onclick="move(-15,0)">◀</button>
+  <button onclick="move(0,15)">▼</button>
+  <button onclick="move(15,0)">▶</button>
+ </div>
+
+ <section id="panel">
+  <button id="close" onclick="closeRoom()">✕</button>
+  <h2 id="roomTitle">PHÒNG HSK 1</h2>
+  <p>🐼 Chào mừng bạn đến lớp học tiếng Trung!</p>
+  <div id="lesson"></div>
+  <div id="question"></div>
+  <div id="result"></div>
+  <button onclick="startLesson()">🎮 Bắt đầu học</button>
+ </section>
+</main>
+
+<script>
+let xp=0;
+let level=1;
+let questionIndex=0;
+
+const lessons={
+1:[
+ ["你好","Xin chào","谢谢","再见"],
+ ["谢谢","Cảm ơn","你好","老师"],
+ ["再见","Tạm biệt","学生","朋友"],
+ ["老师","Giáo viên","学校","你好"],
+ ["学生","Học sinh","谢谢","再见"]
+],
+2:[
+ ["朋友","Bạn bè","工作","今天"],
+ ["学校","Trường học","喜欢","朋友"],
+ ["工作","Công việc","学校","今天"],
+ ["喜欢","Thích","工作","朋友"],
+ ["今天","Hôm nay","学校","喜欢"]
+],
+3:[
+ ["因为","Bởi vì","已经","觉得"],
+ ["所以","Cho nên","但是","因为"],
+ ["但是","Nhưng","所以","已经"],
+ ["觉得","Cảm thấy","因为","但是"],
+ ["已经","Đã","觉得","所以"]
+],
+4:[
+ ["环境","Môi trường","经验","负责"],
+ ["影响","Ảnh hưởng","提高","环境"],
+ ["经验","Kinh nghiệm","负责","影响"],
+ ["负责","Chịu trách nhiệm","提高","环境"],
+ ["提高","Nâng cao","经验","负责"]
+],
+5:[
+ ["适合","Phù hợp","发展","复杂"],
+ ["发展","Phát triển","坚持","过程"],
+ ["过程","Quá trình","适合","复杂"],
+ ["坚持","Kiên trì","发展","过程"],
+ ["复杂","Phức tạp","适合","坚持"]
+],
+6:[
+ ["现象","Hiện tượng","传统","丰富"],
+ ["态度","Thái độ","价值","现象"],
+ ["价值","Giá trị","传统","态度"],
+ ["传统","Truyền thống","丰富","现象"],
+ ["丰富","Phong phú","价值","传统"]
+],
+7:[
+ ["趋势","Xu hướng","资源","效率"],
+ ["策略","Chiến lược","观点","趋势"],
+ ["资源","Tài nguyên","效率","策略"],
+ ["效率","Hiệu suất","观点","资源"],
+ ["观点","Quan điểm","趋势","效率"]
+],
+8:[
+ ["协调","Điều phối","贡献","承担"],
+ ["贡献","Đóng góp","实施","判断"],
+ ["实施","Thực hiện","协调","承担"],
+ ["承担","Đảm nhận","判断","贡献"],
+ ["判断","Phán đoán","实施","协调"]
+],
+9:[
+ ["创新","Đổi mới","体系","潜力"],
+ ["体系","Hệ thống","宏观","创新"],
+ ["宏观","Vĩ mô","潜力","体系"],
+ ["潜力","Tiềm năng","可持续","创新"],
+ ["可持续","Bền vững","宏观","潜力"]
+]
+};
+
+function openRoom(n){
+ level=n;
+ questionIndex=0;
+ document.getElementById("roomTitle").innerText="🏠 PHÒNG HSK "+n;
+ document.getElementById("lesson").innerHTML=
+ "Cấp độ HSK "+n+"<br>Hãy học từ vựng và hoàn thành thử thách!";
+ document.getElementById("question").innerHTML="";
+ document.getElementById("result").innerText="";
+ document.getElementById("panel").style.display="block";
+}
+
+function closeRoom(){
+ document.getElementById("panel").style.display="none";
+}
+
+function startLesson(){
+ questionIndex=0;
+ showQuestion();
+}
+
+function showQuestion(){
+ const data=lessons[level][questionIndex];
+ document.getElementById("lesson").innerHTML=
+ "<p>Hãy chọn nghĩa đúng của từ:</p>";
+ document.getElementById("question").innerHTML=
+ "<h2>"+data[0]+"</h2>";
+ document.getElementById("result").innerText="";
+ 
+ [data[1],data[2],data[3]].sort(()=>Math.random()-.5).forEach(answer=>{
+  let btn=document.createElement("button");
+  btn.className="answer";
+  btn.innerText=answer;
+  btn.onclick=()=>checkAnswer(answer,data[1]);
+  document.getElementById("question").appendChild(btn);
+ });
+}
+
+function checkAnswer(answer,correct){
+ if(answer===correct){
+  xp+=10;
+  document.getElementById("xp").innerText=xp;
+  document.getElementById("result").innerText="🎉 Chính xác! +10 XP";
+ }else{
+  document.getElementById("result").innerText="💪 Chưa đúng! Đáp án: "+correct;
+ }
+ questionIndex++;
+ if(questionIndex<lessons[level].length){
+  setTimeout(showQuestion,1200);
+ }else{
+  setTimeout(()=>{
+   document.getElementById("question").innerHTML=
+   "<h2>🏆 Hoàn thành HSK "+level+"!</h2>";
+   document.getElementById("lesson").innerText="Bạn đã hoàn thành 5 từ vựng!";
+   document.getElementById("result").innerText="Tổng điểm: "+xp+" XP";
+  },1200);
+ }
+}
+
+function move(x,y){
+ let a=document.getElementById("avatar");
+ let left=Number(a.dataset.x||50)+x/5;
+ let bottom=Number(a.dataset.y||12)-y/5;
+ left=Math.max(5,Math.min(90,left));
+ bottom=Math.max(2,Math.min(65,bottom));
+ a.dataset.x=left;
+ a.dataset.y=bottom;
+ a.style.left=left+"%";
+ a.style.bottom=bottom+"%";
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")move(0,-15);
+ if(e.key==="ArrowDown"||e.key==="s")move(0,15);
+ if(e.key==="ArrowLeft"||e.key==="a")move(-15,0);
+ if(e.key==="ArrowRight"||e.key==="d")move(15,0);
+});
+</script>
+</body>
+</html>
